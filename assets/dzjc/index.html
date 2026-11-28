@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DZ Journal Check</title>
+    <meta
+      name="description"
+      content="Extension Chrome gratuite : catégorie DGRSDT/MESRS (A, B, C, prédatrice) et rang SJR (Q1–Q4) des revues, directement sur Google Scholar."
+    />
+    <link rel="icon" href="assets/icon-128.png" />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --green: #006b3f;
+        --green-dark: #064e3b;
+        --red: #d21034;
+        --soft: #ecfdf5;
+        --shadow: 0 12px 34px rgba(15, 23, 42, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --panel: #111a2c;
+          --text: #f1f5f9;
+          --muted: #a7b3c6;
+          --border: #24324a;
+          --soft: #0f2a22;
+          --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Arial,
+          "Noto Sans Arabic",
+          sans-serif;
+      }
+      a {
+        color: var(--green);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      header.top {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: 60px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      .langs {
+        display: flex;
+        gap: 4px;
+      }
+      .langs button {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .langs button[aria-pressed="true"] {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+      }
+      .hero {
+        background: linear-gradient(160deg, var(--green-dark), var(--green) 60%, #0f766e);
+        color: #fff;
+        padding: 56px 0 64px;
+      }
+      .hero .wrap {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 36px;
+        align-items: center;
+      }
+      .tag {
+        display: inline-block;
+        background: var(--red);
+        color: #fff;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 5px 12px;
+        border-radius: 999px;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 50px);
+        line-height: 1.12;
+        margin: 14px 0 12px;
+      }
+      .hero p.lead {
+        font-size: 19px;
+        opacity: 0.95;
+        margin: 0 0 22px;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .btn.primary {
+        background: #fff;
+        color: var(--green-dark);
+      }
+      .btn.ghost {
+        border: 2px solid rgba(255, 255, 255, 0.7);
+        color: #fff;
+      }
+      .hero small {
+        display: block;
+        margin-top: 12px;
+        opacity: 0.85;
+      }
+      .hero img.shot {
+        width: 100%;
+        border-radius: 14px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        background: #fff;
+      }
+      section {
+        padding: 56px 0;
+      }
+      h2 {
+        font-size: clamp(24px, 3.4vw, 32px);
+        margin: 0 0 8px;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 24px;
+        max-width: 720px;
+      }
+      .views {
+        display: inline-flex;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 999px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 520px) {
+        .views {
+          border-radius: 16px;
+          display: flex;
+        }
+        .views button {
+          flex: 1 1 auto;
+        }
+      }
+      .views button {
+        font: inherit;
+        font-weight: 800;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .views button[aria-pressed="true"] {
+        background: var(--green);
+        color: #fff;
+      }
+      .view-hint {
+        color: var(--muted);
+        margin: 0 0 14px;
+        min-height: 26px;
+      }
+      .frame {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        background: #fff;
+      }
+      .frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .card .ico {
+        font-size: 26px;
+      }
+      .card h3 {
+        margin: 6px 0 6px;
+        font-size: 18px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 4px 0 0;
+      }
+      .pill {
+        display: inline-block;
+        padding: 3px 11px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 14px;
+        color: #fff;
+        border: 1px solid transparent;
+      }
+      .a {
+        background: #059669;
+      }
+      .b {
+        background: #d97706;
+      }
+      .c {
+        background: #2563eb;
+      }
+      .p {
+        background: #dc2626;
+      }
+      .q {
+        background: #fff;
+        color: #065f46;
+        border-color: #059669;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .steps {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .steps li {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 16px 14px 60px;
+        position: relative;
+      }
+      [dir="rtl"] .steps li {
+        padding: 14px 60px 14px 16px;
+      }
+      .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        inset-inline-start: 16px;
+        top: 14px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--green);
+        color: #fff;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+      }
+      .soft {
+        background: var(--soft);
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .fact {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        text-align: center;
+      }
+      .fact b {
+        display: block;
+        font-size: 26px;
+        color: var(--green);
+      }
+      .fact span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      details {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+      }
+      summary {
+        font-weight: 800;
+        cursor: pointer;
+      }
+      details p {
+        color: var(--muted);
+        margin: 8px 0 0;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 28px 0 40px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+      @media (max-width: 820px) {
+        .hero .wrap,
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .facts {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .hero {
+          padding: 36px 0 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <a class="brand" href="#"><img src="assets/icon-128.png" alt="" /> DZ Journal Check</a>
+        <div class="langs" role="group" aria-label="Language">
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="ar">عربي</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <span class="tag" data-t="tag"></span>
+          <h1 data-t="title"></h1>
+          <p class="lead" data-t="lead"></p>
+          <div class="cta">
+            <a class="btn primary" id="storeLink" href="#" target="_blank" rel="noopener" data-t="install"></a>
+            <a class="btn ghost" href="#views" data-t="see"></a>
+          </div>
+          <small data-t="free"></small>
+        </div>
+        <img class="shot" data-img="03-view-both" alt="" />
+      </div>
+    </div>
+
+    <section id="views">
+      <div class="wrap">
+        <h2 data-t="viewsTitle"></h2>
+        <p class="sub" data-t="viewsSub"></p>
+        <div class="views" role="group">
+          <button type="button" data-view="01-view-dgrsdt" data-t="vDgrsdt"></button>
+          <button type="button" data-view="02-view-sjr" data-t="vSjr"></button>
+          <button type="button" data-view="03-view-both" data-t="vBoth"></button>
+        </div>
+        <p class="view-hint" id="viewHint"></p>
+        <div class="frame"><img id="viewImg" alt="" /></div>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap">
+        <h2 data-t="featTitle"></h2>
+        <p class="sub" data-t="featSub"></p>
+        <div class="grid">
+          <div class="card">
+            <div class="ico">🏷️</div>
+            <h3 data-t="f1t"></h3>
+            <p data-t="f1p"></p>
+            <div class="legend">
+              <span class="pill a">A</span><span class="pill b">B</span><span class="pill c">C</span
+              ><span class="pill p" data-t="pred"></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ico">📊</div>
+            <h3 data-t="f2t"></h3>
+            <p data-t="f2p"></p>
+            <div class="legend"><span class="pill q">SJR Q1</span><span class="pill q">Q2</span><span class="pill q">Q3</span><span class="pill q">Q4</span></div>
+          </div>
+          <div class="card">
+            <div class="ico">⚠️</div>
+            <h3 data-t="f3t"></h3>
+            <p data-t="f3p"></p>
+          </div>
+          <div class="card">
+            <div class="ico">👤</div>
+            <h3 data-t="f4t"></h3>
+            <p data-t="f4p"></p>
+          </div>
+          <div class="card">
+            <div class="ico">🔎</div>
+            <h3 data-t="f5t"></h3>
+            <p data-t="f5p"></p>
+          </div>
+          <div class="card">
+            <div class="ico">🔒</div>
+            <h3 data-t="f6t"></h3>
+            <p data-t="f6p"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap split">
+        <div>
+          <h2 data-t="profTitle"></h2>
+          <p class="sub" data-t="profSub"></p>
+          <div class="frame"><img data-img="04-profile-summary" alt="" /></div>
+        </div>
+        <div>
+          <h2 data-t="popTitle"></h2>
+          <p class="sub" data-t="popSub"></p>
+          <div class="frame"><img data-img="05-popup" alt="" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap split">
+        <div>
+          <h2 data-t="howTitle"></h2>
+          <ol class="steps">
+            <li data-t="s1"></li>
+            <li data-t="s2"></li>
+            <li data-t="s3"></li>
+            <li data-t="s4"></li>
+          </ol>
+        </div>
+        <div>
+          <h2 data-t="setTitle"></h2>
+          <p class="sub" data-t="setSub"></p>
+          <div class="frame"><img data-img="06-settings" alt="" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 data-t="dataTitle"></h2>
+        <p class="sub" data-t="dataSub"></p>
+        <div class="facts">
+          <div class="fact"><b>43 978</b><span data-t="k1"></span></div>
+          <div class="fact"><b>13 496</b><span data-t="k2"></span></div>
+          <div class="fact"><b>27 324</b><span data-t="k3"></span></div>
+          <div class="fact"><b>29 800</b><span data-t="k4"></span></div>
+        </div>
+        <p class="sub" style="margin-top: 16px" data-t="dataNote"></p>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap">
+        <h2 data-t="faqTitle"></h2>
+        <details>
+          <summary data-t="q1"></summary>
+          <p data-t="a1"></p>
+        </details>
+        <details>
+          <summary data-t="q2"></summary>
+          <p data-t="a2"></p>
+        </details>
+        <details>
+          <summary data-t="q3"></summary>
+          <p data-t="a3"></p>
+        </details>
+        <details>
+          <summary data-t="q4"></summary>
+          <p data-t="a4"></p>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <nav>
+          <a href="PRIVACY_POLICY_PUBLIC.html" data-t="privacy"></a>
+          <a href="SUPPORT.html" data-t="support"></a>
+          <a href="https://dgrsdt.dz" target="_blank" rel="noopener">dgrsdt.dz</a>
+          <a href="https://www.scimagojr.com" target="_blank" rel="noopener">scimagojr.com</a>
+        </nav>
+        <p data-t="disclaimer"></p>
+        <p>© 2026 Yahia Djemmada · DZ Journal Check 1.1.1</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+        /* Direct Chrome Web Store listing (the extension is public). */
+        var STORE_URL = "https://chromewebstore.google.com/detail/dz-journal-check/ggekciegmhcfnbnlhdldkjlifmmncedn";
+
+        var T = {
+          fr: {
+            tag: "Nouveau · version 1.1.1",
+            title: "La catégorie DGRSDT et le rang SJR de chaque revue, directement sur Google Scholar",
+            lead: "Savez-vous si une revue est de catégorie A, B, C ou prédatrice ? DZ Journal Check l’affiche à côté de chaque publication, avec son rang SCImago Q1–Q4.",
+            install: "Ajouter à Chrome — gratuit",
+            see: "Voir en images",
+            free: "Gratuit · Sans compte · Tout reste sur votre ordinateur",
+            viewsTitle: "Un clic pour choisir ce que vous voyez",
+            viewsSub: "Une petite barre DZJC apparaît au-dessus des résultats de Google Scholar. Choisissez la catégorie officielle, le rang SJR, ou les deux.",
+            vDgrsdt: "Catégorie DGRSDT",
+            vSjr: "Rang SJR",
+            vBoth: "Les deux",
+            h_01: "Catégorie officielle : A, B, C ou Prédatrice, selon les listes DGRSDT/MESRS.",
+            h_02: "Rang SCImago de la revue : Q1 (meilleur) à Q4. Les revues prédatrices gardent leur badge rouge.",
+            h_03: "La catégorie et le rang côte à côte.",
+            featTitle: "Tout ce qu’il faut pour bien choisir où publier",
+            featSub: "Pensé pour les chercheurs, doctorants et enseignants algériens.",
+            f1t: "Listes officielles à jour",
+            f1p: "Listes DGRSDT/MESRS en vigueur depuis le 30 juillet 2026 : A, B (Scopus et listes SHS), revues nationales C et revues prédatrices.",
+            pred: "Prédatrice",
+            f2t: "Rang SJR Q1 – Q4",
+            f2p: "Classement SCImago 2025 par domaine, trouvé par ISSN. Il ne modifie jamais la catégorie ministérielle.",
+            f3t: "Alerte revues prédatrices",
+            f3p: "Badge rouge et explication claire, avec le lien vers la liste officielle de la DGRSDT.",
+            f4t: "Bilan de votre profil",
+            f4p: "Nombre de publications A et B, répartition par catégorie et par quartile, et export CSV pour vos dossiers d’habilitation ou de promotion.",
+            f5t: "Recherche rapide",
+            f5p: "Tapez un titre, une abréviation, un ISSN ou un DOI dans la fenêtre de l’extension. Raccourci : Alt+Maj+J.",
+            f6t: "Privé et rapide",
+            f6p: "Les listes sont intégrées à l’extension : aucune donnée personnelle n’est envoyée. Les badges s’affichent en une fraction de seconde.",
+            profTitle: "Le bilan de votre profil",
+            profSub: "Sur votre profil Google Scholar : nombre de publications A et B, barre de répartition, alerte si une revue est prédatrice, et bouton « Exporter CSV ».",
+            popTitle: "Vérifiez une revue en 2 secondes",
+            popSub: "Cliquez sur l’icône de l’extension et tapez le nom de la revue, son ISSN ou un DOI.",
+            howTitle: "Comment l’utiliser",
+            s1: "Installez DZ Journal Check depuis le Chrome Web Store.",
+            s2: "Ouvrez Google Scholar et faites une recherche, ou ouvrez un profil.",
+            s3: "Lisez le badge à côté de chaque publication ; survolez-le pour les détails.",
+            s4: "Utilisez la barre DZJC pour choisir DGRSDT, SJR ou les deux, et filtrer les résultats.",
+            setTitle: "Des réglages simples",
+            setSub: "Trois choix seulement : ce qui s’affiche, la langue (français, arabe, anglais) et la barre DZJC.",
+            dataTitle: "Des données officielles et vérifiées",
+            dataSub: "Listes téléchargées sur dgrsdt.dz le 24 novembre 2026 et vérifiées revue par revue sur le site officiel. Rangs SJR : SCImago Journal Rank 2025.",
+            k1: "revues classées",
+            k2: "catégorie A",
+            k3: "catégorie B",
+            k4: "revues avec un rang SJR",
+            dataNote: "Revues nationales (C) : 1 087 · Revues prédatrices : 2 071. Pour une décision administrative importante, vérifiez toujours sur dgrsdt.dz.",
+            faqTitle: "Questions fréquentes",
+            q1: "L’extension est-elle officielle ?",
+            a1: "Non. C’est un outil indépendant qui utilise les listes publiques de la DGRSDT/MESRS. Il n’est pas affilié à la DGRSDT, au MESRS, à SCImago ni à Google.",
+            q2: "Quelle différence entre la catégorie et le rang SJR ?",
+            a2: "La catégorie (A, B, C, prédatrice) vient des listes officielles du ministère. Le rang SJR (Q1–Q4) est le classement international SCImago. Une revue Q1 peut être en catégorie B, et inversement.",
+            q3: "Mes données sont-elles envoyées quelque part ?",
+            a3: "Non. Tout est vérifié sur votre ordinateur. Seul un DOI peut être envoyé à Crossref quand il faut identifier une revue.",
+            q4: "Une revue semble mal classée, que faire ?",
+            a4: "Écrivez-nous depuis la page Support en indiquant la revue, son ISSN et le lien officiel DGRSDT.",
+            privacy: "Confidentialité",
+            support: "Support",
+            disclaimer: "Outil indépendant, non affilié à la DGRSDT, au MESRS, à SCImago, à Scopus/Elsevier, à Google Scholar ni à Crossref."
+          },
+          ar: {
+            tag: "جديد · الإصدار 1.1.1",
+            title: "صنف المجلة حسب المديرية العامة وترتيبها في SJR، مباشرة في Google Scholar",
+            lead: "هل تعرف إن كانت المجلة من الصنف أ أو ب أو ج أو مجلة مفترسة؟ تعرض DZ Journal Check ذلك بجانب كل منشور، مع ترتيب SCImago من Q1 إلى Q4.",
+            install: "أضف إلى Chrome — مجانا",
+            see: "شاهد الصور",
+            free: "مجاني · بدون حساب · كل شيء يبقى في جهازك",
+            viewsTitle: "اختر ما تريد رؤيته بنقرة واحدة",
+            viewsSub: "يظهر شريط صغير DZJC فوق نتائج Google Scholar. اختر الصنف الرسمي، أو ترتيب SJR، أو الاثنين.",
+            vDgrsdt: "صنف المديرية العامة",
+            vSjr: "ترتيب SJR",
+            vBoth: "الاثنان",
+            h_01: "الصنف الرسمي: أ، ب، ج أو مفترسة، حسب قوائم المديرية العامة للبحث العلمي والوزارة.",
+            h_02: "ترتيب المجلة في SCImago: من Q1 (الأفضل) إلى Q4. المجلات المفترسة تحتفظ بشارتها الحمراء.",
+            h_03: "الصنف والترتيب جنبا إلى جنب.",
+            featTitle: "كل ما تحتاجه لتختار أين تنشر",
+            featSub: "مصممة للباحثين وطلبة الدكتوراه والأساتذة في الجزائر.",
+            f1t: "قوائم رسمية محدثة",
+            f1p: "قوائم المديرية العامة السارية منذ 30 جويلية 2026: الصنف أ، الصنف ب (Scopus وقوائم العلوم الإنسانية والاجتماعية)، المجلات الوطنية ج والمجلات المفترسة.",
+            pred: "مفترسة",
+            f2t: "ترتيب SJR من Q1 إلى Q4",
+            f2p: "ترتيب SCImago لسنة 2025 حسب المجال، يتم التعرف عليه برقم ISSN. ولا يغير أبدا صنف الوزارة.",
+            f3t: "تنبيه المجلات المفترسة",
+            f3p: "شارة حمراء وشرح واضح مع رابط القائمة الرسمية للمديرية العامة.",
+            f4t: "ملخص ملفك العلمي",
+            f4p: "عدد منشورات الصنف أ وب، التوزيع حسب الصنف والربع، وتصدير CSV لملفات التأهيل الجامعي والترقية.",
+            f5t: "بحث سريع",
+            f5p: "اكتب العنوان أو الاختصار أو رقم ISSN أو DOI في نافذة الإضافة. الاختصار: Alt+Shift+J.",
+            f6t: "خصوصية وسرعة",
+            f6p: "القوائم مدمجة في الإضافة: لا ترسل أي بيانات شخصية. تظهر الشارات في جزء من الثانية.",
+            profTitle: "ملخص ملفك العلمي",
+            profSub: "في ملفك على Google Scholar: عدد منشورات الصنف أ وب، شريط التوزيع، تنبيه إذا كانت مجلة مفترسة، وزر «تصدير CSV».",
+            popTitle: "تحقق من مجلة في ثانيتين",
+            popSub: "اضغط على أيقونة الإضافة واكتب اسم المجلة أو رقم ISSN أو DOI.",
+            howTitle: "طريقة الاستعمال",
+            s1: "ثبت DZ Journal Check من Chrome Web Store.",
+            s2: "افتح Google Scholar وابحث، أو افتح ملف باحث.",
+            s3: "اقرأ الشارة بجانب كل منشور، ومرر الفأرة فوقها لرؤية التفاصيل.",
+            s4: "استعمل شريط DZJC لاختيار التصنيف أو SJR أو الاثنين، ولتصفية النتائج.",
+            setTitle: "إعدادات بسيطة",
+            setSub: "ثلاثة خيارات فقط: ما يظهر، اللغة (العربية، الفرنسية، الإنجليزية) وشريط DZJC.",
+            dataTitle: "بيانات رسمية وموثقة",
+            dataSub: "تم تحميل القوائم من dgrsdt.dz يوم 24 نوفمبر 2026 والتحقق منها مجلة بمجلة على الموقع الرسمي. ترتيب SJR: SCImago Journal Rank 2025.",
+            k1: "مجلة مصنفة",
+            k2: "الصنف أ",
+            k3: "الصنف ب",
+            k4: "مجلة لها ترتيب SJR",
+            dataNote: "المجلات الوطنية (ج): 1087 · المجلات المفترسة: 2071. للقرارات الإدارية المهمة تحقق دائما من dgrsdt.dz.",
+            faqTitle: "أسئلة شائعة",
+            q1: "هل الإضافة رسمية؟",
+            a1: "لا. هي أداة مستقلة تعتمد على القوائم العلنية للمديرية العامة والوزارة، وليست تابعة للمديرية أو للوزارة أو لـ SCImago أو لـ Google.",
+            q2: "ما الفرق بين الصنف وترتيب SJR؟",
+            a2: "الصنف (أ، ب، ج، مفترسة) من القوائم الرسمية للوزارة. ترتيب SJR (Q1–Q4) هو الترتيب الدولي لـ SCImago. قد تكون مجلة Q1 في الصنف ب والعكس.",
+            q3: "هل ترسل بياناتي إلى مكان ما؟",
+            a3: "لا. كل التحقق يتم في جهازك. فقط رقم DOI قد يرسل إلى Crossref عند الحاجة لمعرفة المجلة.",
+            q4: "مجلة تبدو مصنفة خطأ، ماذا أفعل؟",
+            a4: "راسلنا من صفحة الدعم مع اسم المجلة ورقم ISSN والرابط الرسمي من المديرية العامة.",
+            privacy: "الخصوصية",
+            support: "الدعم",
+            disclaimer: "أداة مستقلة، غير تابعة للمديرية العامة للبحث العلمي أو الوزارة أو SCImago أو Scopus/Elsevier أو Google Scholar أو Crossref."
+          },
+          en: {
+            tag: "New · version 1.1.1",
+            title: "The DGRSDT category and SJR rank of every journal, right on Google Scholar",
+            lead: "Is a journal Category A, B, C or predatory? DZ Journal Check shows it next to each publication, together with its SCImago Q1–Q4 rank.",
+            install: "Add to Chrome — free",
+            see: "See it in pictures",
+            free: "Free · No account · Everything stays on your computer",
+            viewsTitle: "One click to choose what you see",
+            viewsSub: "A small DZJC bar appears above Google Scholar results. Choose the official category, the SJR rank, or both.",
+            vDgrsdt: "DGRSDT category",
+            vSjr: "SJR rank",
+            vBoth: "Both",
+            h_01: "Official category: A, B, C or Predatory, from the DGRSDT/MESRS lists.",
+            h_02: "SCImago journal rank: Q1 (best) to Q4. Predatory journals keep their red badge.",
+            h_03: "Category and rank side by side.",
+            featTitle: "Everything you need to choose where to publish",
+            featSub: "Made for Algerian researchers, PhD students and teachers.",
+            f1t: "Up-to-date official lists",
+            f1p: "DGRSDT/MESRS lists in force since 30 July 2026: A, B (Scopus and social-science lists), national journals C and predatory journals.",
+            pred: "Predatory",
+            f2t: "SJR rank Q1 – Q4",
+            f2p: "SCImago 2025 rank by subject, found by ISSN. It never changes the ministry category.",
+            f3t: "Predatory journal alert",
+            f3p: "Red badge and a clear explanation, with the link to the official DGRSDT list.",
+            f4t: "Your profile summary",
+            f4p: "Number of A and B publications, distribution by category and quartile, and CSV export for habilitation or promotion files.",
+            f5t: "Quick search",
+            f5p: "Type a title, abbreviation, ISSN or DOI in the extension window. Shortcut: Alt+Shift+J.",
+            f6t: "Private and fast",
+            f6p: "The lists are built into the extension: no personal data is sent. Badges appear in a fraction of a second.",
+            profTitle: "Your profile summary",
+            profSub: "On your Google Scholar profile: number of A and B publications, a distribution bar, an alert if a journal is predatory, and an “Export CSV” button.",
+            popTitle: "Check a journal in 2 seconds",
+            popSub: "Click the extension icon and type the journal name, its ISSN or a DOI.",
+            howTitle: "How to use it",
+            s1: "Install DZ Journal Check from the Chrome Web Store.",
+            s2: "Open Google Scholar and search, or open a profile.",
+            s3: "Read the badge next to each publication; hover it for details.",
+            s4: "Use the DZJC bar to choose DGRSDT, SJR or both, and to filter results.",
+            setTitle: "Simple settings",
+            setSub: "Only three choices: what to show, language (French, Arabic, English) and the DZJC bar.",
+            dataTitle: "Official, verified data",
+            dataSub: "Lists downloaded from dgrsdt.dz on 24 November 2026 and checked journal by journal on the official site. SJR ranks: SCImago Journal Rank 2025.",
+            k1: "classified journals",
+            k2: "Category A",
+            k3: "Category B",
+            k4: "journals with an SJR rank",
+            dataNote: "National journals (C): 1,087 · Predatory journals: 2,071. For important administrative decisions, always confirm on dgrsdt.dz.",
+            faqTitle: "Frequently asked questions",
+            q1: "Is the extension official?",
+            a1: "No. It is an independent tool using the public DGRSDT/MESRS lists. It is not affiliated with DGRSDT, MESRS, SCImago or Google.",
+            q2: "What is the difference between the category and the SJR rank?",
+            a2: "The category (A, B, C, Predatory) comes from the official ministry lists. The SJR rank (Q1–Q4) is SCImago’s international ranking. A Q1 journal can be Category B, and the other way round.",
+            q3: "Is my data sent anywhere?",
+            a3: "No. Everything is checked on your computer. Only a DOI may be sent to Crossref when needed to identify a journal.",
+            q4: "A journal looks wrongly classified — what should I do?",
+            a4: "Write to us from the Support page with the journal, its ISSN and the official DGRSDT link.",
+            privacy: "Privacy",
+            support: "Support",
+            disclaimer: "Independent tool, not affiliated with DGRSDT, MESRS, SCImago, Scopus/Elsevier, Google Scholar or Crossref."
+          }
+        };
+
+        var lang = "fr";
+        var view = "03-view-both";
+
+        function img(name) {
+          return "assets/" + name + "-" + lang + ".webp";
+        }
+
+        function showView(name) {
+          view = name;
+          document.getElementById("viewImg").src = img(name);
+          document.getElementById("viewHint").textContent = T[lang]["h_" + name.slice(0, 2)];
+          document.querySelectorAll(".views button").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.dataset.view === name));
+          });
+        }
+
+        function setLang(next) {
+          lang = T[next] ? next : "fr";
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+          document.querySelectorAll("[data-t]").forEach(function (el) {
+            el.textContent = T[lang][el.dataset.t];
+          });
+          document.querySelectorAll("[data-img]").forEach(function (el) {
+            el.src = img(el.dataset.img);
+          });
+          document.querySelectorAll(".langs button").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+          });
+          document.title = "DZ Journal Check — " + T[lang].vDgrsdt + " · SJR";
+          showView(view);
+          try {
+            localStorage.setItem("dzjc-site-lang", lang);
+          } catch (e) {
+            /* storage unavailable: language is not remembered */
+          }
+        }
+
+        document.getElementById("storeLink").href = STORE_URL;
+        document.querySelectorAll(".langs button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            setLang(b.dataset.lang);
+          });
+        });
+        document.querySelectorAll(".views button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            showView(b.dataset.view);
+          });
+        });
+
+        var saved = null;
+        try {
+          saved = localStorage.getItem("dzjc-site-lang");
+        } catch (e) {
+          saved = null;
+        }
+        var browser = (navigator.language || "fr").slice(0, 2).toLowerCase();
+        setLang(saved || (T[browser] ? browser : "fr"));
+      })();
+    </script>
+  </body>
+</html>

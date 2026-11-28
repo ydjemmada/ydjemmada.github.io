@@ -1,0 +1,10 @@
+{{- /*
+  Publishes a page of the DZ Journal Check website exactly as written in the
+  extension repository (docs/), without this site's header and footer.
+  The HTML file lives in assets/ and is named by the `source` front-matter field.
+*/ -}}
+{{- with resources.Get .Params.source -}}
+{{ .Content | safeHTML }}
+{{- else -}}
+{{ errorf "%s: source file %q not found in assets/" .Path .Params.source }}
+{{- end -}}
