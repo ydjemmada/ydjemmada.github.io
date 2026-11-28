@@ -13,7 +13,7 @@
   <li>
     {{- range $i, $a := .authors }}{{ if $i }}, {{ end }}{{ if in $a "Djemmada" }}<strong>{{ $a }}</strong>{{ else }}{{ $a }}{{ end }}{{ end }}.
     <a href="/publications/#{{ .id }}">{{ .title | markdownify }}</a>.
-    <em>{{ .venue }}</em>{{ with .volume }}, {{ . }}{{ end }}{{ with .pages }}, {{ . }}{{ end }} ({{ .year }}){{ if eq .type "accepted" }}, accepted{{ end }}.
+    <em>{{ .venue }}</em>{{ with .volume }}, {{ . }}{{ end }}{{ with .pages }}, {{ . }}{{ end }}{{ with .article }}, article {{ . }}{{ end }} ({{ .year }}){{ if eq .type "accepted" }}, accepted{{ end }}.
   </li>
   {{- end }}
 </ul>

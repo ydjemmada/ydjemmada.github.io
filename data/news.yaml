@@ -9,6 +9,11 @@
 # ─────────────────────────────────────────────────────────────────────────
 
 news:
+  - date: 2026-11-28
+    title: "New paper published in the Mediterranean Journal of Mathematics"
+    text: "“Partial Deranged Bell Numbers and Their Combinatorial Properties”, with Levent Kargın and Mümün Can."
+    link: "/publications/#djemmada2025partial"
+
   - date: 2026-11-15
     title: "Operations Research: solutions of TD 3, TD 4 and TD 5 are online"
     text: "Each question with its step-by-step solution."

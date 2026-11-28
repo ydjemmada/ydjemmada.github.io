@@ -9,7 +9,7 @@
 #   venue     journal or conference name
 #   year      publication year
 #   type      article | accepted | preprint | conference | chapter
-#   volume / pages   optional
+#   volume / pages   optional (or article: "240" for an article number)
 #   doi       e.g. 10.2298/FIL2301001B         (optional, shows a DOI button)
 #   arxiv     e.g. 2407.04409                   (optional, shows an arXiv button)
 #   pdf       link to a PDF, e.g. /papers/x.pdf (optional, shows a PDF button)
@@ -61,9 +61,11 @@ papers:
     title: "Partial Deranged Bell Numbers and Their Combinatorial Properties"
     authors: ["Yahia Djemmada", "Levent Kargın", "Mümün Can"]
     venue: "Mediterranean Journal of Mathematics"
-    year: 2025
-    type: accepted
-    doi: ""
+    year: 2026
+    type: article
+    volume: "23(8)"
+    article: "240"
+    doi: "10.1007/s00009-026-03245-6"
     arxiv: "2507.21643"
     pdf: ""
     summary: "We introduce partial deranged Bell numbers and investigate their combinatorial properties, providing generating functions and recurrence relations."
@@ -72,8 +74,11 @@ papers:
         title={Partial Deranged Bell Numbers and Their Combinatorial Properties},
         author={Djemmada, Yahia and Karg{\i}n, Levent and Can, M{\"u}m{\"u}n},
         journal={Mediterranean Journal of Mathematics},
-        note={Accepted},
-        year={2025}
+        volume={23},
+        number={8},
+        pages={240},
+        year={2026},
+        doi={10.1007/s00009-026-03245-6}
       }
 
   - id: djemmada2024identity
