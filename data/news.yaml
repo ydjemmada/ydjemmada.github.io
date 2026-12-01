@@ -9,6 +9,11 @@
 # ─────────────────────────────────────────────────────────────────────────
 
 news:
+  - date: 2026-12-01
+    title: "Operations Research: Lectures 6 to 9 and the Chapter 2 worksheet are online"
+    text: "Sensitivity analysis, then graphs: basic notions, minimum spanning trees and shortest paths. Notes and slides for each lecture."
+    link: "/teaching/or/"
+
   - date: 2026-11-28
     title: "New paper published in the Mediterranean Journal of Mathematics"
     text: "“Partial Deranged Bell Numbers and Their Combinatorial Properties”, with Levent Kargın and Mümün Can."

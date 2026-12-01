@@ -7,7 +7,7 @@ program: "Autonomous and Embedded Systems Engineering"
 institution: "NHSAST"
 semester: "Semester 5"
 academic_year: "2026–2027"
-description: "Linear programming: writing a model, the graphical method, the simplex method, the two-phase method and duality."
+description: "Linear programming (modelling, the graphical and simplex methods, duality, sensitivity analysis), then graphs: trees, spanning trees and shortest paths."
 
 lectures:
   - title: "Lecture 1: Writing a Linear Program"
@@ -30,6 +30,26 @@ lectures:
     desc: "The price of the resources"
     file: "/teaching/lectures/OR_Lecture_5.pdf"
     slides: "/teaching/lectures/OR_Lecture_5_Slides.pdf"
+  - title: "Lecture 6: Sensitivity Analysis"
+    desc: "How far can the data change?"
+    file: "/teaching/lectures/OR_Lecture_6.pdf"
+    slides: "/teaching/lectures/OR_Lecture_6_Slides.pdf"
+    new: true
+  - title: "Lecture 7: Graph Theory: Basic Notions"
+    desc: "Chapter 2. Graphs, degrees, paths, connectivity, matrices"
+    file: "/teaching/lectures/OR_Lecture_7.pdf"
+    slides: "/teaching/lectures/OR_Lecture_7_Slides.pdf"
+    new: true
+  - title: "Lecture 8: Trees and Minimum Spanning Trees"
+    desc: "Chapter 2. Trees, spanning trees, Kruskal's and Prim's algorithms"
+    file: "/teaching/lectures/OR_Lecture_8.pdf"
+    slides: "/teaching/lectures/OR_Lecture_8_Slides.pdf"
+    new: true
+  - title: "Lecture 9: Shortest Paths"
+    desc: "Chapter 2. Dijkstra's algorithm, graphs without circuit, Bellman–Ford"
+    file: "/teaching/lectures/OR_Lecture_9.pdf"
+    slides: "/teaching/lectures/OR_Lecture_9_Slides.pdf"
+    new: true
 
 exercises:
   - title: "TD 1: Formulating Linear Programs"
@@ -52,6 +72,9 @@ exercises:
     desc: "Lecture 5"
     file: "/teaching/worksheets/OR_TD_5.pdf"
     solution: "/teaching/worksheets/OR_TD_5_Sol.pdf"
+  - title: "Worksheet: Chapter 2 (Graphs)"
+    desc: "One sheet for the whole chapter, with a part for each of Lectures 7 to 9"
+    file: "/teaching/worksheets/OR_Chapter2_Worksheet.pdf"
     new: true
 
 exams:
@@ -59,7 +82,6 @@ exams:
     desc: "Lectures 1 to 5. Detailed answers with a suggested marking out of 20"
     file: "/teaching/worksheets/OR_Test_1.pdf"
     solution: "/teaching/worksheets/OR_Test_1_Sol.pdf"
-    new: true
 ---
 
 Course taught at the National Higher School of Autonomous Systems Technology (NHSAST). Each lecture has the full **notes** (PDF) and the **slides** shown in class.
